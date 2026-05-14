@@ -19,8 +19,7 @@ git checkout v2.5.9
 git apply <path-to-this-repo>/patches/fabric/*.patch
 ```
 
-The patches implement the six items described in Section 3.5 (Fabric Core
-Patches for DBM Compatibility) of the paper:
+A single aggregate patch (`00-redledger-aggregate.patch`) bundles every modification on top of the upstream tag, covering the six items described in Section 3.5 (Fabric Core Patches for DBM Compatibility) of the paper: lifecycle-cache `InternalChaincodePolicyAsBytes` wiring, commit-notification buffer + race fix, gateway status-notifier ordering, discovery endorsement-cache LRU, MSP identity-deserialisation LRU, and validator-pool / gateway-service concurrency bumps.
 
 | Patch | Concern |
 |---|---|
@@ -45,11 +44,7 @@ git checkout v1.13.0
 git apply <path-to-this-repo>/patches/bevel-operator-fabric/*.patch
 ```
 
-The patches add (i) anchor-peer mapping on the `FabricMainChannel` CRD,
-(ii) relaxed `FabricIdentity` `minLength` validation on affiliation /
-enrolment fields, and (iii) the chaincode-lifecycle CRD manifests that
-were missing from the Helm chart and caused an operator crash loop at
-deployment time.
+A single aggregate patch (`00-redledger-aggregate.patch`) covers (i) anchor-peer mapping on the FabricMainChannel CRD, (ii) relaxed FabricIdentity minLength validation on affiliation and enrolment fields, and (iii) the chaincode-lifecycle CRD manifests that were missing from the Helm chart and caused an operator crash loop at deployment time.
 
 ## `patches/blockmatrix/` -- NIST reference implementation
 

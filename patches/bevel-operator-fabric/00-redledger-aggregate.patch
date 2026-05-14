@@ -1,0 +1,1540 @@
+diff --git a/Dockerfile b/Dockerfile
+index d9f6b1c..d4433f9 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -1,19 +1,24 @@
+-FROM alpine:3.14
++# syntax=docker/dockerfile:1.6
++# Multi-stage build for the bevel-operator-fabric controller-manager.
++# We build from vendored source (28 commits past v1.14.0) to pick up the
++# namespace/Gateway API fixes (PR #307-#310) that the published chart lacks.
+ 
+-RUN \
+-    apk update && \
+-    apk add --no-cache curl ca-certificates shadow
++FROM golang:1.24-alpine AS build
++RUN apk add --no-cache git
++WORKDIR /src
++COPY go.mod go.sum ./
++RUN go mod download
++COPY . .
++RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags "-s -w" -o /out/hlf-operator ./
+ 
++FROM alpine:3.19
++RUN apk add --no-cache curl ca-certificates shadow
+ COPY CREDITS /licenses/CREDITS
+ COPY LICENSE /licenses/LICENSE
+-LABEL name="HLF Operator" \
+-      vendor="Kung Fu Software <dviejo@kungfusoftware.es>" \
+-      maintainer="Kung Fu Software <dviejo@kungfusoftware.es>" \
+-      version="v1.1.0" \
+-      release="v1.1.0"
+-
++LABEL name="HLF Operator (redledger)" \
++      vendor="hyperledger-bevel (vendored)" \
++      version="v1.14.0+dev" \
++      release="v1.14.0+dev"
+ COPY charts /charts
+-
+-COPY hlf-operator /hlf-operator
+-
+-CMD ["/hlf-operator"]
+\ No newline at end of file
++COPY --from=build /out/hlf-operator /hlf-operator
++CMD ["/hlf-operator"]
+diff --git a/chart/hlf-operator/templates/crds/hlf.kungfusoftware.es_fabricchaincodeapproves.yaml b/chart/hlf-operator/templates/crds/hlf.kungfusoftware.es_fabricchaincodeapproves.yaml
+new file mode 100644
+index 0000000..ccb3bcd
+--- /dev/null
++++ b/chart/hlf-operator/templates/crds/hlf.kungfusoftware.es_fabricchaincodeapproves.yaml
+@@ -0,0 +1,207 @@
++---
++apiVersion: apiextensions.k8s.io/v1
++kind: CustomResourceDefinition
++metadata:
++  annotations:
++    controller-gen.kubebuilder.io/version: v0.16.4
++  name: fabricchaincodeapproves.hlf.kungfusoftware.es
++spec:
++  group: hlf.kungfusoftware.es
++  names:
++    kind: FabricChaincodeApprove
++    listKind: FabricChaincodeApproveList
++    plural: fabricchaincodeapproves
++    shortNames:
++    - fabricchaincodeapprove
++    singular: fabricchaincodeapprove
++  scope: Cluster
++  versions:
++  - additionalPrinterColumns:
++    - jsonPath: .status.status
++      name: State
++      type: string
++    - jsonPath: .metadata.creationTimestamp
++      name: Age
++      type: date
++    name: v1alpha1
++    schema:
++      openAPIV3Schema:
++        properties:
++          apiVersion:
++            type: string
++          kind:
++            type: string
++          metadata:
++            type: object
++          spec:
++            properties:
++              chaincodeName:
++                type: string
++              channelName:
++                type: string
++              endorsementPolicy:
++                type: string
++              externalOrderers:
++                items:
++                  properties:
++                    tlsCACert:
++                      type: string
++                    url:
++                      type: string
++                  required:
++                  - tlsCACert
++                  - url
++                  type: object
++                type: array
++              externalPeers:
++                items:
++                  properties:
++                    tlsCACert:
++                      type: string
++                    url:
++                      type: string
++                  required:
++                  - tlsCACert
++                  - url
++                  type: object
++                type: array
++              hlfIdentity:
++                properties:
++                  secretKey:
++                    type: string
++                  secretName:
++                    type: string
++                  secretNamespace:
++                    default: default
++                    type: string
++                required:
++                - secretKey
++                - secretName
++                - secretNamespace
++                type: object
++              initRequired:
++                nullable: true
++                type: boolean
++              mspID:
++                type: string
++              orderers:
++                items:
++                  properties:
++                    name:
++                      type: string
++                    namespace:
++                      type: string
++                  required:
++                  - name
++                  - namespace
++                  type: object
++                type: array
++              packageId:
++                type: string
++              pdc:
++                items:
++                  properties:
++                    blockToLive:
++                      format: int64
++                      nullable: true
++                      type: integer
++                    endorsementPolicy:
++                      properties:
++                        channelConfigPolicy:
++                          nullable: true
++                          type: string
++                        signaturePolicy:
++                          type: string
++                      type: object
++                    maxPeerCount:
++                      format: int32
++                      type: integer
++                    memberOnlyRead:
++                      type: boolean
++                    memberOnlyWrite:
++                      type: boolean
++                    name:
++                      type: string
++                    policy:
++                      type: string
++                    requiredPeerCount:
++                      format: int32
++                      nullable: true
++                      type: integer
++                  required:
++                  - maxPeerCount
++                  - memberOnlyRead
++                  - memberOnlyWrite
++                  - name
++                  - policy
++                  type: object
++                type: array
++              peers:
++                items:
++                  properties:
++                    name:
++                      type: string
++                    namespace:
++                      type: string
++                  required:
++                  - name
++                  - namespace
++                  type: object
++                type: array
++              sequence:
++                format: int64
++                type: integer
++              version:
++                type: string
++            required:
++            - chaincodeName
++            - channelName
++            - endorsementPolicy
++            - externalOrderers
++            - externalPeers
++            - hlfIdentity
++            - mspID
++            - orderers
++            - packageId
++            - peers
++            - sequence
++            - version
++            type: object
++          status:
++            properties:
++              conditions:
++                items:
++                  properties:
++                    lastTransitionTime:
++                      format: date-time
++                      type: string
++                    message:
++                      type: string
++                    reason:
++                      type: string
++                    status:
++                      type: string
++                    type:
++                      type: string
++                  required:
++                  - status
++                  - type
++                  type: object
++                type: array
++              message:
++                type: string
++              status:
++                type: string
++              transactionID:
++                nullable: true
++                type: string
++            required:
++            - conditions
++            - message
++            - status
++            type: object
++        type: object
++    served: true
++    storage: true
++    subresources:
++      status: {}
+diff --git a/chart/hlf-operator/templates/crds/hlf.kungfusoftware.es_fabricchaincodecommits.yaml b/chart/hlf-operator/templates/crds/hlf.kungfusoftware.es_fabricchaincodecommits.yaml
+new file mode 100644
+index 0000000..f627c1e
+--- /dev/null
++++ b/chart/hlf-operator/templates/crds/hlf.kungfusoftware.es_fabricchaincodecommits.yaml
+@@ -0,0 +1,200 @@
++---
++apiVersion: apiextensions.k8s.io/v1
++kind: CustomResourceDefinition
++metadata:
++  annotations:
++    controller-gen.kubebuilder.io/version: v0.16.4
++  name: fabricchaincodecommits.hlf.kungfusoftware.es
++spec:
++  group: hlf.kungfusoftware.es
++  names:
++    kind: FabricChaincodeCommit
++    listKind: FabricChaincodeCommitList
++    plural: fabricchaincodecommits
++    shortNames:
++    - fabricchaincodecommit
++    singular: fabricchaincodecommit
++  scope: Cluster
++  versions:
++  - additionalPrinterColumns:
++    - jsonPath: .status.status
++      name: State
++      type: string
++    - jsonPath: .metadata.creationTimestamp
++      name: Age
++      type: date
++    name: v1alpha1
++    schema:
++      openAPIV3Schema:
++        properties:
++          apiVersion:
++            type: string
++          kind:
++            type: string
++          metadata:
++            type: object
++          spec:
++            properties:
++              chaincodeName:
++                type: string
++              channelName:
++                type: string
++              endorsementPolicy:
++                type: string
++              externalOrderers:
++                items:
++                  properties:
++                    tlsCACert:
++                      type: string
++                    url:
++                      type: string
++                  required:
++                  - tlsCACert
++                  - url
++                  type: object
++                type: array
++              externalPeers:
++                items:
++                  properties:
++                    tlsCACert:
++                      type: string
++                    url:
++                      type: string
++                  required:
++                  - tlsCACert
++                  - url
++                  type: object
++                type: array
++              hlfIdentity:
++                properties:
++                  secretKey:
++                    type: string
++                  secretName:
++                    type: string
++                  secretNamespace:
++                    default: default
++                    type: string
++                required:
++                - secretKey
++                - secretName
++                - secretNamespace
++                type: object
++              initRequired:
++                type: boolean
++              mspID:
++                type: string
++              orderers:
++                items:
++                  properties:
++                    name:
++                      type: string
++                    namespace:
++                      type: string
++                  required:
++                  - name
++                  - namespace
++                  type: object
++                type: array
++              pdc:
++                items:
++                  properties:
++                    blockToLive:
++                      format: int64
++                      nullable: true
++                      type: integer
++                    endorsementPolicy:
++                      properties:
++                        channelConfigPolicy:
++                          nullable: true
++                          type: string
++                        signaturePolicy:
++                          type: string
++                      type: object
++                    maxPeerCount:
++                      format: int32
++                      type: integer
++                    memberOnlyRead:
++                      type: boolean
++                    memberOnlyWrite:
++                      type: boolean
++                    name:
++                      type: string
++                    policy:
++                      type: string
++                    requiredPeerCount:
++                      format: int32
++                      nullable: true
++                      type: integer
++                  required:
++                  - maxPeerCount
++                  - memberOnlyRead
++                  - memberOnlyWrite
++                  - name
++                  - policy
++                  type: object
++                type: array
++              peers:
++                items:
++                  properties:
++                    name:
++                      type: string
++                    namespace:
++                      type: string
++                  required:
++                  - name
++                  - namespace
++                  type: object
++                type: array
++              sequence:
++                format: int64
++                type: integer
++              version:
++                type: string
++            required:
++            - chaincodeName
++            - channelName
++            - hlfIdentity
++            - mspID
++            - orderers
++            - peers
++            - sequence
++            - version
++            type: object
++          status:
++            properties:
++              conditions:
++                items:
++                  properties:
++                    lastTransitionTime:
++                      format: date-time
++                      type: string
++                    message:
++                      type: string
++                    reason:
++                      type: string
++                    status:
++                      type: string
++                    type:
++                      type: string
++                  required:
++                  - status
++                  - type
++                  type: object
++                type: array
++              message:
++                type: string
++              status:
++                type: string
++              transactionID:
++                nullable: true
++                type: string
++            required:
++            - conditions
++            - message
++            - status
++            type: object
++        type: object
++    served: true
++    storage: true
++    subresources:
++      status: {}
+diff --git a/chart/hlf-operator/templates/crds/hlf.kungfusoftware.es_fabricchaincodeinstalls.yaml b/chart/hlf-operator/templates/crds/hlf.kungfusoftware.es_fabricchaincodeinstalls.yaml
+new file mode 100644
+index 0000000..d680949
+--- /dev/null
++++ b/chart/hlf-operator/templates/crds/hlf.kungfusoftware.es_fabricchaincodeinstalls.yaml
+@@ -0,0 +1,169 @@
++---
++apiVersion: apiextensions.k8s.io/v1
++kind: CustomResourceDefinition
++metadata:
++  annotations:
++    controller-gen.kubebuilder.io/version: v0.16.4
++  name: fabricchaincodeinstalls.hlf.kungfusoftware.es
++spec:
++  group: hlf.kungfusoftware.es
++  names:
++    kind: FabricChaincodeInstall
++    listKind: FabricChaincodeInstallList
++    plural: fabricchaincodeinstalls
++    shortNames:
++    - fabricchaincodeinstall
++    singular: fabricchaincodeinstall
++  scope: Cluster
++  versions:
++  - additionalPrinterColumns:
++    - jsonPath: .status.status
++      name: State
++      type: string
++    - jsonPath: .metadata.creationTimestamp
++      name: Age
++      type: date
++    name: v1alpha1
++    schema:
++      openAPIV3Schema:
++        properties:
++          apiVersion:
++            type: string
++          kind:
++            type: string
++          metadata:
++            type: object
++          spec:
++            properties:
++              chaincodePackage:
++                properties:
++                  address:
++                    type: string
++                  dialTimeout:
++                    nullable: true
++                    type: string
++                  name:
++                    type: string
++                  tls:
++                    nullable: true
++                    properties:
++                      required:
++                        type: boolean
++                    required:
++                    - required
++                    type: object
++                  type:
++                    type: string
++                required:
++                - address
++                - name
++                - type
++                type: object
++              externalPeers:
++                items:
++                  properties:
++                    tlsCACert:
++                      type: string
++                    url:
++                      type: string
++                  required:
++                  - tlsCACert
++                  - url
++                  type: object
++                type: array
++              hlfIdentity:
++                properties:
++                  secretKey:
++                    type: string
++                  secretName:
++                    type: string
++                  secretNamespace:
++                    default: default
++                    type: string
++                required:
++                - secretKey
++                - secretName
++                - secretNamespace
++                type: object
++              mspID:
++                type: string
++              peers:
++                items:
++                  properties:
++                    name:
++                      type: string
++                    namespace:
++                      type: string
++                  required:
++                  - name
++                  - namespace
++                  type: object
++                type: array
++            required:
++            - chaincodePackage
++            - externalPeers
++            - hlfIdentity
++            - mspID
++            - peers
++            type: object
++          status:
++            properties:
++              conditions:
++                items:
++                  properties:
++                    lastTransitionTime:
++                      format: date-time
++                      type: string
++                    message:
++                      type: string
++                    reason:
++                      type: string
++                    status:
++                      type: string
++                    type:
++                      type: string
++                  required:
++                  - status
++                  - type
++                  type: object
++                type: array
++              failedPeers:
++                items:
++                  properties:
++                    name:
++                      type: string
++                    reason:
++                      type: string
++                  required:
++                  - name
++                  - reason
++                  type: object
++                nullable: true
++                type: array
++              installedPeers:
++                items:
++                  properties:
++                    name:
++                      type: string
++                  required:
++                  - name
++                  type: object
++                nullable: true
++                type: array
++              message:
++                type: string
++              packageID:
++                nullable: true
++                type: string
++              status:
++                type: string
++            required:
++            - conditions
++            - message
++            - status
++            type: object
++        type: object
++    served: true
++    storage: true
++    subresources:
++      status: {}
+diff --git a/chart/hlf-operator/templates/crds/hlf.kungfusoftware.es_fabricchaincodetemplates.yaml b/chart/hlf-operator/templates/crds/hlf.kungfusoftware.es_fabricchaincodetemplates.yaml
+new file mode 100644
+index 0000000..104b812
+--- /dev/null
++++ b/chart/hlf-operator/templates/crds/hlf.kungfusoftware.es_fabricchaincodetemplates.yaml
+@@ -0,0 +1,687 @@
++---
++apiVersion: apiextensions.k8s.io/v1
++kind: CustomResourceDefinition
++metadata:
++  annotations:
++    controller-gen.kubebuilder.io/version: v0.16.4
++  name: fabricchaincodetemplates.hlf.kungfusoftware.es
++spec:
++  group: hlf.kungfusoftware.es
++  names:
++    kind: FabricChaincodeTemplate
++    listKind: FabricChaincodeTemplateList
++    plural: fabricchaincodetemplates
++    shortNames:
++    - fabricchaincodetemplate
++    singular: fabricchaincodetemplate
++  scope: Namespaced
++  versions:
++  - additionalPrinterColumns:
++    - jsonPath: .status.status
++      name: State
++      type: string
++    - jsonPath: .metadata.creationTimestamp
++      name: Age
++      type: date
++    name: v1alpha1
++    schema:
++      openAPIV3Schema:
++        properties:
++          apiVersion:
++            type: string
++          kind:
++            type: string
++          metadata:
++            type: object
++          spec:
++            properties:
++              affinity:
++                nullable: true
++                properties:
++                  nodeAffinity:
++                    properties:
++                      preferredDuringSchedulingIgnoredDuringExecution:
++                        items:
++                          properties:
++                            preference:
++                              properties:
++                                matchExpressions:
++                                  items:
++                                    properties:
++                                      key:
++                                        type: string
++                                      operator:
++                                        type: string
++                                      values:
++                                        items:
++                                          type: string
++                                        type: array
++                                        x-kubernetes-list-type: atomic
++                                    required:
++                                    - key
++                                    - operator
++                                    type: object
++                                  type: array
++                                  x-kubernetes-list-type: atomic
++                                matchFields:
++                                  items:
++                                    properties:
++                                      key:
++                                        type: string
++                                      operator:
++                                        type: string
++                                      values:
++                                        items:
++                                          type: string
++                                        type: array
++                                        x-kubernetes-list-type: atomic
++                                    required:
++                                    - key
++                                    - operator
++                                    type: object
++                                  type: array
++                                  x-kubernetes-list-type: atomic
++                              type: object
++                              x-kubernetes-map-type: atomic
++                            weight:
++                              format: int32
++                              type: integer
++                          required:
++                          - preference
++                          - weight
++                          type: object
++                        type: array
++                        x-kubernetes-list-type: atomic
++                      requiredDuringSchedulingIgnoredDuringExecution:
++                        properties:
++                          nodeSelectorTerms:
++                            items:
++                              properties:
++                                matchExpressions:
++                                  items:
++                                    properties:
++                                      key:
++                                        type: string
++                                      operator:
++                                        type: string
++                                      values:
++                                        items:
++                                          type: string
++                                        type: array
++                                        x-kubernetes-list-type: atomic
++                                    required:
++                                    - key
++                                    - operator
++                                    type: object
++                                  type: array
++                                  x-kubernetes-list-type: atomic
++                                matchFields:
++                                  items:
++                                    properties:
++                                      key:
++                                        type: string
++                                      operator:
++                                        type: string
++                                      values:
++                                        items:
++                                          type: string
++                                        type: array
++                                        x-kubernetes-list-type: atomic
++                                    required:
++                                    - key
++                                    - operator
++                                    type: object
++                                  type: array
++                                  x-kubernetes-list-type: atomic
++                              type: object
++                              x-kubernetes-map-type: atomic
++                            type: array
++                            x-kubernetes-list-type: atomic
++                        required:
++                        - nodeSelectorTerms
++                        type: object
++                        x-kubernetes-map-type: atomic
++                    type: object
++                  podAffinity:
++                    properties:
++                      preferredDuringSchedulingIgnoredDuringExecution:
++                        items:
++                          properties:
++                            podAffinityTerm:
++                              properties:
++                                labelSelector:
++                                  properties:
++                                    matchExpressions:
++                                      items:
++                                        properties:
++                                          key:
++                                            type: string
++                                          operator:
++                                            type: string
++                                          values:
++                                            items:
++                                              type: string
++                                            type: array
++                                            x-kubernetes-list-type: atomic
++                                        required:
++                                        - key
++                                        - operator
++                                        type: object
++                                      type: array
++                                      x-kubernetes-list-type: atomic
++                                    matchLabels:
++                                      additionalProperties:
++                                        type: string
++                                      type: object
++                                  type: object
++                                  x-kubernetes-map-type: atomic
++                                matchLabelKeys:
++                                  items:
++                                    type: string
++                                  type: array
++                                  x-kubernetes-list-type: atomic
++                                mismatchLabelKeys:
++                                  items:
++                                    type: string
++                                  type: array
++                                  x-kubernetes-list-type: atomic
++                                namespaceSelector:
++                                  properties:
++                                    matchExpressions:
++                                      items:
++                                        properties:
++                                          key:
++                                            type: string
++                                          operator:
++                                            type: string
++                                          values:
++                                            items:
++                                              type: string
++                                            type: array
++                                            x-kubernetes-list-type: atomic
++                                        required:
++                                        - key
++                                        - operator
++                                        type: object
++                                      type: array
++                                      x-kubernetes-list-type: atomic
++                                    matchLabels:
++                                      additionalProperties:
++                                        type: string
++                                      type: object
++                                  type: object
++                                  x-kubernetes-map-type: atomic
++                                namespaces:
++                                  items:
++                                    type: string
++                                  type: array
++                                  x-kubernetes-list-type: atomic
++                                topologyKey:
++                                  type: string
++                              required:
++                              - topologyKey
++                              type: object
++                            weight:
++                              format: int32
++                              type: integer
++                          required:
++                          - podAffinityTerm
++                          - weight
++                          type: object
++                        type: array
++                        x-kubernetes-list-type: atomic
++                      requiredDuringSchedulingIgnoredDuringExecution:
++                        items:
++                          properties:
++                            labelSelector:
++                              properties:
++                                matchExpressions:
++                                  items:
++                                    properties:
++                                      key:
++                                        type: string
++                                      operator:
++                                        type: string
++                                      values:
++                                        items:
++                                          type: string
++                                        type: array
++                                        x-kubernetes-list-type: atomic
++                                    required:
++                                    - key
++                                    - operator
++                                    type: object
++                                  type: array
++                                  x-kubernetes-list-type: atomic
++                                matchLabels:
++                                  additionalProperties:
++                                    type: string
++                                  type: object
++                              type: object
++                              x-kubernetes-map-type: atomic
++                            matchLabelKeys:
++                              items:
++                                type: string
++                              type: array
++                              x-kubernetes-list-type: atomic
++                            mismatchLabelKeys:
++                              items:
++                                type: string
++                              type: array
++                              x-kubernetes-list-type: atomic
++                            namespaceSelector:
++                              properties:
++                                matchExpressions:
++                                  items:
++                                    properties:
++                                      key:
++                                        type: string
++                                      operator:
++                                        type: string
++                                      values:
++                                        items:
++                                          type: string
++                                        type: array
++                                        x-kubernetes-list-type: atomic
++                                    required:
++                                    - key
++                                    - operator
++                                    type: object
++                                  type: array
++                                  x-kubernetes-list-type: atomic
++                                matchLabels:
++                                  additionalProperties:
++                                    type: string
++                                  type: object
++                              type: object
++                              x-kubernetes-map-type: atomic
++                            namespaces:
++                              items:
++                                type: string
++                              type: array
++                              x-kubernetes-list-type: atomic
++                            topologyKey:
++                              type: string
++                          required:
++                          - topologyKey
++                          type: object
++                        type: array
++                        x-kubernetes-list-type: atomic
++                    type: object
++                  podAntiAffinity:
++                    properties:
++                      preferredDuringSchedulingIgnoredDuringExecution:
++                        items:
++                          properties:
++                            podAffinityTerm:
++                              properties:
++                                labelSelector:
++                                  properties:
++                                    matchExpressions:
++                                      items:
++                                        properties:
++                                          key:
++                                            type: string
++                                          operator:
++                                            type: string
++                                          values:
++                                            items:
++                                              type: string
++                                            type: array
++                                            x-kubernetes-list-type: atomic
++                                        required:
++                                        - key
++                                        - operator
++                                        type: object
++                                      type: array
++                                      x-kubernetes-list-type: atomic
++                                    matchLabels:
++                                      additionalProperties:
++                                        type: string
++                                      type: object
++                                  type: object
++                                  x-kubernetes-map-type: atomic
++                                matchLabelKeys:
++                                  items:
++                                    type: string
++                                  type: array
++                                  x-kubernetes-list-type: atomic
++                                mismatchLabelKeys:
++                                  items:
++                                    type: string
++                                  type: array
++                                  x-kubernetes-list-type: atomic
++                                namespaceSelector:
++                                  properties:
++                                    matchExpressions:
++                                      items:
++                                        properties:
++                                          key:
++                                            type: string
++                                          operator:
++                                            type: string
++                                          values:
++                                            items:
++                                              type: string
++                                            type: array
++                                            x-kubernetes-list-type: atomic
++                                        required:
++                                        - key
++                                        - operator
++                                        type: object
++                                      type: array
++                                      x-kubernetes-list-type: atomic
++                                    matchLabels:
++                                      additionalProperties:
++                                        type: string
++                                      type: object
++                                  type: object
++                                  x-kubernetes-map-type: atomic
++                                namespaces:
++                                  items:
++                                    type: string
++                                  type: array
++                                  x-kubernetes-list-type: atomic
++                                topologyKey:
++                                  type: string
++                              required:
++                              - topologyKey
++                              type: object
++                            weight:
++                              format: int32
++                              type: integer
++                          required:
++                          - podAffinityTerm
++                          - weight
++                          type: object
++                        type: array
++                        x-kubernetes-list-type: atomic
++                      requiredDuringSchedulingIgnoredDuringExecution:
++                        items:
++                          properties:
++                            labelSelector:
++                              properties:
++                                matchExpressions:
++                                  items:
++                                    properties:
++                                      key:
++                                        type: string
++                                      operator:
++                                        type: string
++                                      values:
++                                        items:
++                                          type: string
++                                        type: array
++                                        x-kubernetes-list-type: atomic
++                                    required:
++                                    - key
++                                    - operator
++                                    type: object
++                                  type: array
++                                  x-kubernetes-list-type: atomic
++                                matchLabels:
++                                  additionalProperties:
++                                    type: string
++                                  type: object
++                              type: object
++                              x-kubernetes-map-type: atomic
++                            matchLabelKeys:
++                              items:
++                                type: string
++                              type: array
++                              x-kubernetes-list-type: atomic
++                            mismatchLabelKeys:
++                              items:
++                                type: string
++                              type: array
++                              x-kubernetes-list-type: atomic
++                            namespaceSelector:
++                              properties:
++                                matchExpressions:
++                                  items:
++                                    properties:
++                                      key:
++                                        type: string
++                                      operator:
++                                        type: string
++                                      values:
++                                        items:
++                                          type: string
++                                        type: array
++                                        x-kubernetes-list-type: atomic
++                                    required:
++                                    - key
++                                    - operator
++                                    type: object
++                                  type: array
++                                  x-kubernetes-list-type: atomic
++                                matchLabels:
++                                  additionalProperties:
++                                    type: string
++                                  type: object
++                              type: object
++                              x-kubernetes-map-type: atomic
++                            namespaces:
++                              items:
++                                type: string
++                              type: array
++                              x-kubernetes-list-type: atomic
++                            topologyKey:
++                              type: string
++                          required:
++                          - topologyKey
++                          type: object
++                        type: array
++                        x-kubernetes-list-type: atomic
++                    type: object
++                type: object
++              annotations:
++                additionalProperties:
++                  type: string
++                default: {}
++                nullable: true
++                type: object
++              args:
++                items:
++                  type: string
++                type: array
++              chaincodeServerPort:
++                default: 7052
++                type: integer
++              command:
++                items:
++                  type: string
++                type: array
++              env:
++                items:
++                  properties:
++                    name:
++                      type: string
++                    value:
++                      type: string
++                    valueFrom:
++                      properties:
++                        configMapKeyRef:
++                          properties:
++                            key:
++                              type: string
++                            name:
++                              default: ""
++                              type: string
++                            optional:
++                              type: boolean
++                          required:
++                          - key
++                          type: object
++                          x-kubernetes-map-type: atomic
++                        fieldRef:
++                          properties:
++                            apiVersion:
++                              type: string
++                            fieldPath:
++                              type: string
++                          required:
++                          - fieldPath
++                          type: object
++                          x-kubernetes-map-type: atomic
++                        resourceFieldRef:
++                          properties:
++                            containerName:
++                              type: string
++                            divisor:
++                              anyOf:
++                              - type: integer
++                              - type: string
++                              pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
++                              x-kubernetes-int-or-string: true
++                            resource:
++                              type: string
++                          required:
++                          - resource
++                          type: object
++                          x-kubernetes-map-type: atomic
++                        secretKeyRef:
++                          properties:
++                            key:
++                              type: string
++                            name:
++                              default: ""
++                              type: string
++                            optional:
++                              type: boolean
++                          required:
++                          - key
++                          type: object
++                          x-kubernetes-map-type: atomic
++                      type: object
++                  required:
++                  - name
++                  type: object
++                nullable: true
++                type: array
++              imagePullPolicy:
++                default: IfNotPresent
++                type: string
++              imagePullSecrets:
++                items:
++                  properties:
++                    name:
++                      default: ""
++                      type: string
++                  type: object
++                  x-kubernetes-map-type: atomic
++                nullable: true
++                type: array
++              labels:
++                additionalProperties:
++                  type: string
++                default: {}
++                nullable: true
++                type: object
++              mspID:
++                type: string
++              podAnnotations:
++                additionalProperties:
++                  type: string
++                default: {}
++                nullable: true
++                type: object
++              podLabels:
++                additionalProperties:
++                  type: string
++                default: {}
++                nullable: true
++                type: object
++              replicas:
++                type: integer
++              resources:
++                nullable: true
++                properties:
++                  claims:
++                    items:
++                      properties:
++                        name:
++                          type: string
++                        request:
++                          type: string
++                      required:
++                      - name
++                      type: object
++                    type: array
++                    x-kubernetes-list-map-keys:
++                    - name
++                    x-kubernetes-list-type: map
++                  limits:
++                    additionalProperties:
++                      anyOf:
++                      - type: integer
++                      - type: string
++                      pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
++                      x-kubernetes-int-or-string: true
++                    type: object
++                  requests:
++                    additionalProperties:
++                      anyOf:
++                      - type: integer
++                      - type: string
++                      pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
++                      x-kubernetes-int-or-string: true
++                    type: object
++                type: object
++              tolerations:
++                items:
++                  properties:
++                    effect:
++                      type: string
++                    key:
++                      type: string
++                    operator:
++                      type: string
++                    tolerationSeconds:
++                      format: int64
++                      type: integer
++                    value:
++                      type: string
++                  type: object
++                nullable: true
++                type: array
++            required:
++            - chaincodeServerPort
++            - imagePullPolicy
++            - replicas
++            type: object
++          status:
++            properties:
++              conditions:
++                items:
++                  properties:
++                    lastTransitionTime:
++                      format: date-time
++                      type: string
++                    message:
++                      type: string
++                    reason:
++                      type: string
++                    status:
++                      type: string
++                    type:
++                      type: string
++                  required:
++                  - status
++                  - type
++                  type: object
++                type: array
++              message:
++                type: string
++              status:
++                type: string
++            required:
++            - conditions
++            - message
++            - status
++            type: object
++        type: object
++    served: true
++    storage: true
++    subresources:
++      status: {}
+diff --git a/chart/hlf-operator/templates/crds/hlf.kungfusoftware.es_fabricmainchannels.yaml b/chart/hlf-operator/templates/crds/hlf.kungfusoftware.es_fabricmainchannels.yaml
+index 046dca7..40c4672 100644
+--- a/chart/hlf-operator/templates/crds/hlf.kungfusoftware.es_fabricmainchannels.yaml
++++ b/chart/hlf-operator/templates/crds/hlf.kungfusoftware.es_fabricmainchannels.yaml
+@@ -288,6 +288,23 @@ spec:
+                   cluster
+                 items:
+                   properties:
++                    anchorPeers:
++                      description: AnchorPeers lists anchor peers for this external
++                        org in the channel config; required for cross-cluster gossip
++                        discovery to converge.
++                      items:
++                        properties:
++                          host:
++                            description: Host of the peer
++                            type: string
++                          port:
++                            description: Port of the peer
++                            type: integer
++                        required:
++                        - host
++                        - port
++                        type: object
++                      type: array
+                     mspID:
+                       description: MSP ID of the organization
+                       type: string
+@@ -412,10 +429,27 @@ spec:
+                   type: object
+                 type: array
+               peerOrganizations:
+-                description: Peer organizations that are external to the Kubernetes
+-                  cluster
++                description: Peer organizations that are managed inside this Kubernetes
++                  cluster.
+                 items:
+                   properties:
++                    anchorPeers:
++                      description: AnchorPeers lists anchor peers for this org. Anchor
++                        peers are the cross-org rendezvous points that bootstrap
++                        gossip membership; required for cross-cluster deployments.
++                      items:
++                        properties:
++                          host:
++                            description: Host of the peer
++                            type: string
++                          port:
++                            description: Port of the peer
++                            type: integer
++                        required:
++                        - host
++                        - port
++                        type: object
++                      type: array
+                     caName:
+                       description: FabricCA Name of the organization
+                       type: string
+@@ -425,6 +459,12 @@ spec:
+                     mspID:
+                       description: MSP ID of the organization
+                       type: string
++                    signCACert:
++                      description: Root certificate authority for signing
++                      type: string
++                    tlsCACert:
++                      description: TLS Root certificate authority of the orderer organization
++                      type: string
+                   required:
+                   - caName
+                   - caNamespace
+diff --git a/controllers/mainchannel/mainchannel_controller.go b/controllers/mainchannel/mainchannel_controller.go
+index 85037bd..c79c6ca 100644
+--- a/controllers/mainchannel/mainchannel_controller.go
++++ b/controllers/mainchannel/mainchannel_controller.go
+@@ -1442,7 +1442,7 @@ func (r *FabricMainChannelReconciler) mapToConfigTX(channel *hlfv1alpha1.FabricM
+ 			}
+ 		}
+ 
+-		peerOrgs = append(peerOrgs, r.mapPeerOrg(peerOrg.MSPID, caCert, tlsCACert))
++		peerOrgs = append(peerOrgs, r.mapPeerOrg(peerOrg.MSPID, caCert, tlsCACert, peerOrg.AnchorPeers))
+ 	}
+ 	for _, peerOrg := range channel.Spec.ExternalPeerOrganizations {
+ 		tlsCACert, err := utils.ParseX509Certificate([]byte(peerOrg.TLSRootCert))
+@@ -1453,7 +1453,7 @@ func (r *FabricMainChannelReconciler) mapToConfigTX(channel *hlfv1alpha1.FabricM
+ 		if err != nil {
+ 			return configtx.Channel{}, err
+ 		}
+-		peerOrgs = append(peerOrgs, r.mapPeerOrg(peerOrg.MSPID, caCert, tlsCACert))
++		peerOrgs = append(peerOrgs, r.mapPeerOrg(peerOrg.MSPID, caCert, tlsCACert, peerOrg.AnchorPeers))
+ 	}
+ 	var adminAppPolicy string
+ 	if len(channel.Spec.AdminPeerOrganizations) == 0 {
+@@ -1595,7 +1595,20 @@ func (r *FabricMainChannelReconciler) mapOrdererOrg(mspID string, ordererEndpoin
+ 	}
+ }
+ 
+-func (r *FabricMainChannelReconciler) mapPeerOrg(mspID string, caCert *x509.Certificate, tlsCACert *x509.Certificate) configtx.Organization {
++func (r *FabricMainChannelReconciler) mapPeerOrg(mspID string, caCert *x509.Certificate, tlsCACert *x509.Certificate, anchorPeers []hlfv1alpha1.FabricMainChannelAnchorPeer) configtx.Organization {
++	// Convert operator AnchorPeers (Host/Port) to configtx.Address entries.
++	// Anchor peers are what unlocks cross-org (and cross-cluster) gossip
++	// discovery: on channel join every peer dials these addresses and
++	// populates its view of remote org membership from them. Omitting this
++	// list is why cross-cluster writes fail with
++	//   "failed to find any endorsing peers for org(s): <remote-mspid>".
++	anchors := make([]configtx.Address, 0, len(anchorPeers))
++	for _, ap := range anchorPeers {
++		anchors = append(anchors, configtx.Address{
++			Host: ap.Host,
++			Port: ap.Port,
++		})
++	}
+ 	return configtx.Organization{
+ 		Name: mspID,
+ 		Policies: map[string]configtx.Policy{
+@@ -1646,7 +1659,7 @@ func (r *FabricMainChannelReconciler) mapPeerOrg(mspID string, caCert *x509.Cert
+ 			CryptoConfig:                  membership.CryptoConfig{},
+ 			TLSIntermediateCerts:          []*x509.Certificate{},
+ 		},
+-		AnchorPeers:      []configtx.Address{},
++		AnchorPeers:      anchors,
+ 		OrdererEndpoints: []string{},
+ 		ModPolicy:        "",
+ 	}
+diff --git a/pkg/apis/hlf.kungfusoftware.es/v1alpha1/hlf_types.go b/pkg/apis/hlf.kungfusoftware.es/v1alpha1/hlf_types.go
+index ee42052..a3e68e6 100644
+--- a/pkg/apis/hlf.kungfusoftware.es/v1alpha1/hlf_types.go
++++ b/pkg/apis/hlf.kungfusoftware.es/v1alpha1/hlf_types.go
+@@ -2881,6 +2881,14 @@ type FabricMainChannelExternalPeerOrganization struct {
+ 	TLSRootCert string `json:"tlsRootCert"`
+ 	// Root certificate authority for signing
+ 	SignRootCert string `json:"signRootCert"`
++
++	// +optional
++	// AnchorPeers lists anchor peers for this external org in the channel
++	// config. Same role as the peerOrganizations.anchorPeers field but for
++	// orgs whose peers are not managed by this operator's cluster (i.e.
++	// the other GKE cluster in a two-cluster deployment). Must be set for
++	// cross-cluster gossip to converge.
++	AnchorPeers []FabricMainChannelAnchorPeer `json:"anchorPeers,omitempty"`
+ }
+ 
+ type FabricMainChannelExternalOrdererOrganization struct {
+@@ -2924,6 +2932,18 @@ type FabricMainChannelPeerOrganization struct {
+ 	// +optional
+ 	// Root certificate authority for signing
+ 	SignCACert string `json:"signCACert"`
++
++	// +optional
++	// AnchorPeers lists anchor peers for this org. Anchor peers are the
++	// cross-org rendezvous points that bootstrap gossip membership: every
++	// peer in this org will dial these addresses on channel join and
++	// learn about peers of other orgs through them. Required for
++	// cross-cluster deployments where gossip cannot auto-discover remote
++	// peers. Host should be the externally routable hostname that matches
++	// a SAN in the peer TLS cert; port is the gRPC listen port reachable
++	// from other clusters (typically the ingress port when routed via
++	// Istio/Nginx TLS passthrough).
++	AnchorPeers []FabricMainChannelAnchorPeer `json:"anchorPeers,omitempty"`
+ }
+ 
+ type FabricMainChannelOrdererOrganization struct {
+diff --git a/pkg/apis/hlf.kungfusoftware.es/v1alpha1/zz_generated.deepcopy.go b/pkg/apis/hlf.kungfusoftware.es/v1alpha1/zz_generated.deepcopy.go
+index e7f9b95..737e0f3 100644
+--- a/pkg/apis/hlf.kungfusoftware.es/v1alpha1/zz_generated.deepcopy.go
++++ b/pkg/apis/hlf.kungfusoftware.es/v1alpha1/zz_generated.deepcopy.go
+@@ -2631,6 +2631,11 @@ func (in *FabricMainChannelExternalOrdererOrganization) DeepCopy() *FabricMainCh
+ // DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
+ func (in *FabricMainChannelExternalPeerOrganization) DeepCopyInto(out *FabricMainChannelExternalPeerOrganization) {
+ 	*out = *in
++	if in.AnchorPeers != nil {
++		in, out := &in.AnchorPeers, &out.AnchorPeers
++		*out = make([]FabricMainChannelAnchorPeer, len(*in))
++		copy(*out, *in)
++	}
+ }
+ 
+ // DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new FabricMainChannelExternalPeerOrganization.
+@@ -2809,6 +2814,11 @@ func (in *FabricMainChannelOrdererOrganization) DeepCopy() *FabricMainChannelOrd
+ // DeepCopyInto is an autogenerated deepcopy function, copying the receiver, writing into out. in must be non-nil.
+ func (in *FabricMainChannelPeerOrganization) DeepCopyInto(out *FabricMainChannelPeerOrganization) {
+ 	*out = *in
++	if in.AnchorPeers != nil {
++		in, out := &in.AnchorPeers, &out.AnchorPeers
++		*out = make([]FabricMainChannelAnchorPeer, len(*in))
++		copy(*out, *in)
++	}
+ }
+ 
+ // DeepCopy is an autogenerated deepcopy function, copying the receiver, creating a new FabricMainChannelPeerOrganization.
+@@ -2869,12 +2879,16 @@ func (in *FabricMainChannelSpec) DeepCopyInto(out *FabricMainChannelSpec) {
+ 	if in.PeerOrganizations != nil {
+ 		in, out := &in.PeerOrganizations, &out.PeerOrganizations
+ 		*out = make([]FabricMainChannelPeerOrganization, len(*in))
+-		copy(*out, *in)
++		for i := range *in {
++			(*in)[i].DeepCopyInto(&(*out)[i])
++		}
+ 	}
+ 	if in.ExternalPeerOrganizations != nil {
+ 		in, out := &in.ExternalPeerOrganizations, &out.ExternalPeerOrganizations
+ 		*out = make([]FabricMainChannelExternalPeerOrganization, len(*in))
+-		copy(*out, *in)
++		for i := range *in {
++			(*in)[i].DeepCopyInto(&(*out)[i])
++		}
+ 	}
+ 	if in.ChannelConfig != nil {
+ 		in, out := &in.ChannelConfig, &out.ChannelConfig
