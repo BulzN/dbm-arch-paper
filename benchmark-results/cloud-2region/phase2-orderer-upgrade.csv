@@ -1,0 +1,6 @@
+mode,fn,peers,concurrency,total,success,failed,tps,p50_ms,p95_ms,p99_ms,mean_ms,notes
+sync,GetRole,eu1-ord-n2-8,16,800,800,0,2208.6,7,10,12,7,p2_sync_GetRole_16w
+sync,PutAsset,eu1-ord-n2-8,16,400,400,0,47.7,331,386,386,336,p2_sync_PutAsset_16w
+pipeline,PutAsset,eu1-ord-n2-8,128,5000,5000,0,434.9,472,749,837,512,p2_pipeline_k128_5k
+pipeline,PutAsset,eu1-ord-n2-8,256,8000,8000,0,502.5,740,954,1030,734,p2_pipeline_k256_8k
+pipeline,PutAsset,eu1-ord-n2-8,512,10000,10000,0,511.4,1269,1738,2210,1275,p2_pipeline_k512_10k

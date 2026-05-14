@@ -1,0 +1,152 @@
+diff --git a/blockmatrix/BlockMatrix.go b/blockmatrix/BlockMatrix.go
+index ff12200..ec3814e 100644
+--- a/blockmatrix/BlockMatrix.go
++++ b/blockmatrix/BlockMatrix.go
+@@ -62,6 +62,11 @@ func Create( Dimension int, HashAlgorithm string ) *BlockMatrix {
+ 
+   if TraceEnabled { log.Printf("Create(%d, %s) called\n", Dimension, HashAlgorithm) }
+ 
++  if Dimension <= 0 {
++    log.Printf("Create() invalid Dimension %d\n", Dimension)
++    return nil
++  }
++
+   bm := new(BlockMatrix)
+   bm.Dimension = Dimension
+   bm.HashAlgorithm = HashAlgorithm
+@@ -78,7 +83,10 @@ func Create( Dimension int, HashAlgorithm string ) *BlockMatrix {
+   bm.RowLocks = make([]sync.RWMutex, Dimension)
+   bm.ColumnLocks = make([]sync.RWMutex, Dimension)
+ 
+-  bm.fillDiagonalWithRandomData()
++  if err := bm.fillDiagonalWithRandomData(); err != nil {
++    log.Printf("Create() failed to fill diagonal with random data: %v\n", err)
++    return nil
++  }
+   bm.updateHashOfMatrix()
+ 
+   if TraceEnabled { log.Printf("Create() returning %v\n", &bm) }
+@@ -337,7 +345,7 @@ func (bm *BlockMatrix) GetBlockData( BlockNumber int ) bytes.Buffer {
+ 
+   i, j := bm.blockIndex(BlockNumber)
+ 
+-  if i < 0 || j < 0 || i > bm.Dimension || j > bm.Dimension {
++  if i < 0 || j < 0 || i >= bm.Dimension || j >= bm.Dimension {
+ 
+     var EmptyBuf bytes.Buffer
+ 
+@@ -359,7 +367,7 @@ func (bm *BlockMatrix) GetBlockHash( BlockNumber int ) string {
+ 
+   i, j := bm.blockIndex(BlockNumber)
+ 
+-  if i < 0 || j < 0 || i > bm.Dimension || j > bm.Dimension {
++  if i < 0 || j < 0 || i >= bm.Dimension || j >= bm.Dimension {
+ 
+     return ""
+   }
+@@ -373,6 +381,9 @@ func (bm *BlockMatrix) GetBlockHash( BlockNumber int ) string {
+ 
+ func (bm *BlockMatrix) GetRowHash( RowNumber int ) string {
+ 
++  if RowNumber < 0 || RowNumber >= bm.Dimension {
++    return ""
++  }
+   return bm.RowHashes[RowNumber]
+ }
+ 
+@@ -380,6 +391,9 @@ func (bm *BlockMatrix) GetRowHash( RowNumber int ) string {
+ 
+ func (bm *BlockMatrix) GetColumnHash( ColNumber int ) string {
+ 
++  if ColNumber < 0 || ColNumber >= bm.Dimension {
++    return ""
++  }
+   return bm.ColumnHashes[ColNumber]
+ }
+ 
+@@ -402,7 +416,7 @@ func (bm *BlockMatrix) GetHashOfMatrix() string {
+   return bm.HashOfMatrix
+ }
+ 
+-// GPDR compliant block deletion using block number
++// GDPR compliant block deletion using block number
+ 
+ func (bm *BlockMatrix) DeleteBlock( BlockNumber int ) bool {
+ 
+@@ -410,7 +424,7 @@ func (bm *BlockMatrix) DeleteBlock( BlockNumber int ) bool {
+ 
+   i, j := bm.blockIndex(BlockNumber)
+ 
+-  if i < 0 || j < 0 || i > bm.Dimension || j > bm.Dimension {
++  if i < 0 || j < 0 || i >= bm.Dimension || j >= bm.Dimension {
+ 
+     if TraceEnabled { log.Printf("DeleteBlock() invalid BlockNumber %d\n", BlockNumber) }
+ 
+@@ -420,13 +434,13 @@ func (bm *BlockMatrix) DeleteBlock( BlockNumber int ) bool {
+   return bm.deleteBlockAt(i, j)
+ }
+ 
+-// GPDR compliant block deletion using row and column numbers
++// GDPR compliant block deletion using row and column numbers
+ // Block data is reset and its hash is set to empty string
+ // Affected row and column hashes are updated
+ 
+ func (bm *BlockMatrix) deleteBlockAt( RowNumber int, ColNumber int ) bool {
+ 
+-  if RowNumber < 0 || ColNumber < 0 || RowNumber > bm.Dimension || ColNumber > bm.Dimension {
++  if RowNumber < 0 || ColNumber < 0 || RowNumber >= bm.Dimension || ColNumber >= bm.Dimension {
+ 
+     if TraceEnabled { log.Printf("deleteBlockAt() invalid RowNumber %d or ColNumber %d\n", RowNumber, ColNumber) }
+ 
+@@ -435,8 +449,13 @@ func (bm *BlockMatrix) deleteBlockAt( RowNumber int, ColNumber int ) bool {
+ 
+   bm.BlockData[RowNumber][ColNumber].Reset()
+   bm.BlockHashes[RowNumber][ColNumber] = ""
+-  bm.updateRowHashes(RowNumber, RowNumber + 1)
+-  bm.updateColumnHashes(ColNumber, ColNumber + 1)
++
++  if RowNumber == ColNumber {
++    bm.updateHashOfMatrix()
++  } else {
++    bm.updateRowHashes(RowNumber, RowNumber + 1)
++    bm.updateColumnHashes(ColNumber, ColNumber + 1)
++  }
+ 
+   if TraceEnabled { log.Printf("deleteBlockAt(%d, %d) successful\n", RowNumber, ColNumber) }
+ 
+@@ -508,7 +527,7 @@ func (bm *BlockMatrix) writeLockBlock( BlockNumber int ) bool {
+ 
+ func (bm *BlockMatrix) writeLockBlockAt( RowNumber int, ColNumber int ) bool {
+ 
+-  if RowNumber < 0 || ColNumber < 0 || RowNumber > bm.Dimension || ColNumber > bm.Dimension {
++  if RowNumber < 0 || ColNumber < 0 || RowNumber >= bm.Dimension || ColNumber >= bm.Dimension {
+ 
+     if TraceEnabled { log.Printf("writeLockBlockAt() invalid RowNumber %d or ColNumber %d\n", RowNumber, ColNumber) }
+ 
+@@ -533,7 +552,7 @@ func (bm *BlockMatrix) writeUnlockBlock( BlockNumber int ) bool {
+ 
+ func (bm *BlockMatrix) writeUnlockBlockAt( RowNumber int, ColNumber int ) bool {
+ 
+-  if RowNumber < 0 || ColNumber < 0 || RowNumber > bm.Dimension || ColNumber > bm.Dimension {
++  if RowNumber < 0 || ColNumber < 0 || RowNumber >= bm.Dimension || ColNumber >= bm.Dimension {
+ 
+     if TraceEnabled { log.Printf("writeUnlockBlockAt() invalid RowNumber %d or ColNumber %d\n", RowNumber, ColNumber) }
+ 
+@@ -558,7 +577,7 @@ func (bm *BlockMatrix) readLockBlock( BlockNumber int ) bool {
+ 
+ func (bm *BlockMatrix) readLockBlockAt( RowNumber int, ColNumber int ) bool {
+ 
+-  if RowNumber < 0 || ColNumber < 0 || RowNumber > bm.Dimension || ColNumber > bm.Dimension {
++  if RowNumber < 0 || ColNumber < 0 || RowNumber >= bm.Dimension || ColNumber >= bm.Dimension {
+ 
+     if TraceEnabled { log.Printf("readLockBlockAt() invalid RowNumber %d or ColNumber %d\n", RowNumber, ColNumber) }
+ 
+@@ -583,7 +602,7 @@ func (bm *BlockMatrix) readUnlockBlock( BlockNumber int ) bool {
+ 
+ func (bm *BlockMatrix) readUnlockBlockAt( RowNumber int, ColNumber int ) bool {
+ 
+-  if RowNumber < 0 || ColNumber < 0 || RowNumber > bm.Dimension || ColNumber > bm.Dimension {
++  if RowNumber < 0 || ColNumber < 0 || RowNumber >= bm.Dimension || ColNumber >= bm.Dimension {
+ 
+     if TraceEnabled { log.Printf("readUnlockBlockAt() invalid RowNumber %d or ColNumber %d\n", RowNumber, ColNumber) }
+ 

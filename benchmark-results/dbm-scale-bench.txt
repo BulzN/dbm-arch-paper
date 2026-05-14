@@ -1,0 +1,10 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/hyperledger/fabric/common/ledger/blkstorage/blockmatrix/redledger
+BenchmarkUpdateBlockmatrixInfo_100-10        	  442694	      3080 ns/op
+BenchmarkUpdateBlockmatrixInfo_1000-10       	  229228	      5225 ns/op
+BenchmarkUpdateBlockmatrixInfo_10000-10      	   89839	     13168 ns/op
+BenchmarkUpdateBlockmatrixInfo_100000-10     	   41646	     28914 ns/op
+BenchmarkUpdateBlockmatrixInfo_1000000-10    	   16936	     70626 ns/op
+PASS
+ok  	github.com/hyperledger/fabric/common/ledger/blkstorage/blockmatrix/redledger	9.507s

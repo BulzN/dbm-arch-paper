@@ -1,0 +1,127 @@
+# =============================================================================
+# Figure 7a: fabric-eu1 application plane (operator, ingress, peers, CAs)
+# Renders with K8s SVG icons via the local k8s_icons/ folder.
+# Cross-figure references go through dashed "External" boxes on the edges.
+# =============================================================================
+
+direction: down
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+    theme-id: 1
+    pad: 22
+  }
+}
+
+classes: {
+  k8s-ns:   { style: { fill: "#E8F0FE"; stroke: "#1A73E8"; stroke-width: 3; font-color: "#1A73E8"; bold: true; border-radius: 12; font-size: 22 } }
+  region:   { style: { fill: "#F8F9FA"; stroke: "#5F6368"; stroke-width: 2; stroke-dash: 4; font-color: "#3C4043"; italic: true; border-radius: 16; font-size: 22 } }
+  peer-grp: { style: { fill: "#E6F4EA"; stroke: "#137333"; stroke-width: 2; font-color: "#137333"; bold: true; border-radius: 10; font-size: 22 } }
+  ca-grp:   { style: { fill: "#FEF7E0"; stroke: "#F29900"; stroke-width: 2; font-color: "#B06000"; bold: true; border-radius: 10; font-size: 22 } }
+  ctrl-grp: { style: { fill: "#F3E8FD"; stroke: "#8430CE"; stroke-width: 2; font-color: "#8430CE"; bold: true; border-radius: 10; font-size: 22 } }
+  ext-ref:  { style: { fill: "#FFF"; stroke: "#D93025"; stroke-width: 2; stroke-dash: 5; font-color: "#D93025"; bold: true; border-radius: 8; multiple: true; font-size: 22 } }
+  edge-ca:    { style: { stroke: "#B06000"; stroke-width: 2; stroke-dash: 3; font-size: 22 } }
+  edge-ctl:   { style: { stroke: "#5E2A8E"; stroke-width: 2; stroke-dash: 5; font-size: 22 } }
+  edge-net:   { style: { stroke: "#1967D2"; stroke-width: 2; font-size: 22 } }
+  edge-cross: { style: { stroke: "#D93025"; stroke-width: 3; stroke-dash: 6; animated: true; font-size: 22 } }
+}
+
+eu: "GKE region: europe-north1 (Hamina, FI)" {
+  class: region
+  direction: down
+
+  ns: "Namespace: fabric-eu1" {
+    class: k8s-ns
+    direction: down
+
+    ctrl: "Control plane (Bevel operator)" {
+      class: ctrl-grp
+      direction: right
+      operator: "hlf-operator (v1.14.0)\nDeployment" { icon: ./k8s_icons/deploy.svg }
+      crds:     "Fabric CRDs\n(Peer / Orderer /\nCA / MainChannel /\nFollowerChannel)" { icon: ./k8s_icons/crd.svg }
+      operator -> crds: "watches" { class: edge-ctl }
+    }
+
+    istio: "Istio service mesh" {
+      class: ctrl-grp
+      direction: right
+      gw:  "istio-ingressgateway\nDeployment x2" { icon: ./k8s_icons/deploy.svg }
+      svc: "Service / LoadBalancer\n34.79.x.x  (sslip.io SNI)" { icon: ./k8s_icons/svc.svg }
+      gw -> svc: "binds" { class: edge-net }
+    }
+
+    peers: "Peer organisations (14 StatefulSets)" {
+      class: peer-grp
+      direction: right
+      grid-columns: 4
+      org1:  "Org1MSP\npeer0-org1"   { icon: ./k8s_icons/sts.svg }
+      org2:  "Org2MSP\npeer0-org2"   { icon: ./k8s_icons/sts.svg }
+      org3:  "Org3MSP\npeer0-org3"   { icon: ./k8s_icons/sts.svg }
+      org4:  "Org4MSP\npeer0-org4"   { icon: ./k8s_icons/sts.svg }
+      org5:  "Org5MSP\npeer0-org5"   { icon: ./k8s_icons/sts.svg }
+      org6:  "Org6MSP\npeer0-org6"   { icon: ./k8s_icons/sts.svg }
+      org7:  "Org7MSP\npeer0-org7"   { icon: ./k8s_icons/sts.svg }
+      org8:  "Org8MSP\npeer0-org8"   { icon: ./k8s_icons/sts.svg }
+      org9:  "Org9MSP\npeer0-org9"   { icon: ./k8s_icons/sts.svg }
+      org10: "Org10MSP\npeer0-org10" { icon: ./k8s_icons/sts.svg }
+      org11: "Org11MSP\npeer0-org11" { icon: ./k8s_icons/sts.svg }
+      org12: "Org12MSP\npeer0-org12" { icon: ./k8s_icons/sts.svg }
+      org13: "Org13MSP\npeer0-org13" { icon: ./k8s_icons/sts.svg }
+      org14: "Org14MSP\npeer0-org14" { icon: ./k8s_icons/sts.svg }
+    }
+
+    cas: "Per-org Fabric CAs (14 Deployments)" {
+      class: ca-grp
+      direction: right
+      grid-columns: 4
+      ca1:  "ca-org1"  { icon: ./k8s_icons/deploy.svg }
+      ca2:  "ca-org2"  { icon: ./k8s_icons/deploy.svg }
+      ca3:  "ca-org3"  { icon: ./k8s_icons/deploy.svg }
+      ca4:  "ca-org4"  { icon: ./k8s_icons/deploy.svg }
+      ca5:  "ca-org5"  { icon: ./k8s_icons/deploy.svg }
+      ca6:  "ca-org6"  { icon: ./k8s_icons/deploy.svg }
+      ca7:  "ca-org7"  { icon: ./k8s_icons/deploy.svg }
+      ca8:  "ca-org8"  { icon: ./k8s_icons/deploy.svg }
+      ca9:  "ca-org9"  { icon: ./k8s_icons/deploy.svg }
+      ca10: "ca-org10" { icon: ./k8s_icons/deploy.svg }
+      ca11: "ca-org11" { icon: ./k8s_icons/deploy.svg }
+      ca12: "ca-org12" { icon: ./k8s_icons/deploy.svg }
+      ca13: "ca-org13" { icon: ./k8s_icons/deploy.svg }
+      ca14: "ca-org14" { icon: ./k8s_icons/deploy.svg }
+    }
+
+    # ---- Operator -> CRD instances ----
+    ctrl.operator -> peers: "reconciles 14 FabricPeer" { class: edge-ctl }
+    ctrl.operator -> cas:   "reconciles 14 FabricCA"   { class: edge-ctl }
+
+    # ---- Istio fronts every workload ----
+    istio.svc -> peers: "SNI route :443" { class: edge-net }
+    istio.svc -> cas:   "SNI route :443" { class: edge-net }
+
+    # ---- Per-peer enrolment edge (CA pair) ----
+    peers.org1  -> cas.ca1:  "enroll" { class: edge-ca }
+    peers.org2  -> cas.ca2:  "enroll" { class: edge-ca }
+    peers.org3  -> cas.ca3:  "enroll" { class: edge-ca }
+    peers.org4  -> cas.ca4:  "enroll" { class: edge-ca }
+    peers.org5  -> cas.ca5:  "enroll" { class: edge-ca }
+    peers.org6  -> cas.ca6:  "enroll" { class: edge-ca }
+    peers.org7  -> cas.ca7:  "enroll" { class: edge-ca }
+    peers.org8  -> cas.ca8:  "enroll" { class: edge-ca }
+    peers.org9  -> cas.ca9:  "enroll" { class: edge-ca }
+    peers.org10 -> cas.ca10: "enroll" { class: edge-ca }
+    peers.org11 -> cas.ca11: "enroll" { class: edge-ca }
+    peers.org12 -> cas.ca12: "enroll" { class: edge-ca }
+    peers.org13 -> cas.ca13: "enroll" { class: edge-ca }
+    peers.org14 -> cas.ca14: "enroll" { class: edge-ca }
+  }
+}
+
+# ---- Cross-figure references ----
+ext_b: "→ Figure 7b\nEU orderers\n(OrdererOrg1, OrdererOrg3)\nfor broadcast/deliver" { class: ext-ref }
+ext_c: "→ Figure 7c\nfabric-us1 namespace\nvia cross-region\nIstio SNI (80-100 ms RTT)" { class: ext-ref }
+ext_d: "→ Figure 7d\niam-global / iam-eu /\niam-single channels\n(peer joins)" { class: ext-ref }
+
+eu.ns.peers     -> ext_b: "broadcast tx" { class: edge-cross }
+eu.ns.istio.svc -> ext_c: "private backbone" { class: edge-cross }
+eu.ns.peers     -> ext_d: "join + gossip"   { class: edge-cross }

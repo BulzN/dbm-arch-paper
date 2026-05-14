@@ -1,0 +1,50 @@
+test:
+  name: GetAsset Throughput
+  description: Measures read TPS for asset queries (read-dominant IAM workload pattern)
+  workers:
+    number: [2, 4, 8, 16, 32]
+  rounds:
+    - label: getAsset-200tps
+      txNumber: 20000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 200
+      workload:
+        module: ../workloads/getAsset.js
+        arguments:
+          assetPrefix: "asset"
+          totalAssets: 10000
+    - label: getAsset-1000tps
+      txNumber: 100000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 1000
+      workload:
+        module: ../workloads/getAsset.js
+        arguments:
+          assetPrefix: "asset"
+          totalAssets: 10000
+    - label: getAsset-3000tps
+      txNumber: 300000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 3000
+      workload:
+        module: ../workloads/getAsset.js
+        arguments:
+          assetPrefix: "asset"
+          totalAssets: 10000
+    - label: getAsset-5000tps
+      txNumber: 300000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 5000
+      workload:
+        module: ../workloads/getAsset.js
+        arguments:
+          assetPrefix: "asset"
+          totalAssets: 10000

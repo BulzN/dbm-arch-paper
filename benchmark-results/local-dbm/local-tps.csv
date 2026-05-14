@@ -1,0 +1,11 @@
+fn,workers,total,success,failed,tps,p50_ms,p95_ms,p99_ms,mean_ms,backend
+PutAsset,1,50,0,50,0.0,2,6,7,3,dbm
+PutAsset,4,200,0,200,0.0,3,5,6,3,dbm
+PutAsset,16,800,0,800,0.0,6,9,11,6,dbm
+PutAsset,32,1600,0,1600,0.0,9,12,15,9,dbm
+PutAsset,64,3200,0,3200,0.0,14,18,19,14,dbm
+PutAsset,128,6400,0,6400,0.0,25,35,85,26,dbm
+GetRole,1,100,100,0,1368.8,1,1,1,1,dbm
+GetRole,16,1600,1600,0,5504.7,3,5,7,3,dbm
+GetRole,64,6400,6400,0,10756.4,6,9,11,6,dbm
+GetRole,256,25600,25600,0,13260.9,18,29,35,19,dbm

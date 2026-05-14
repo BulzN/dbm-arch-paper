@@ -1,0 +1,30 @@
+[
+  {
+    "attack": "mass_deletion_dos",
+    "description": "200 rapid deletion requests from single identity with rate limit 10/min",
+    "outcome": "PASS",
+    "details": "190/200 blocked by rate limiter",
+    "timestamp": "2026-04-17T16:03:57Z"
+  },
+  {
+    "attack": "audit_namespace_erasure",
+    "description": "Attempt to delete audit records via protectAuditNamespace check",
+    "outcome": "PASS",
+    "details": "protectAuditNamespace correctly rejects audit: prefix keys",
+    "timestamp": "2026-04-17T16:03:57Z"
+  },
+  {
+    "attack": "unauthorized_access",
+    "description": "Unprivileged user attempts to read asset protected by RBAC",
+    "outcome": "PASS",
+    "details": "Access correctly denied: permission denied: nobody lacks asset:read",
+    "timestamp": "2026-04-17T16:03:57Z"
+  },
+  {
+    "attack": "quorum_bypass_collusion",
+    "description": "Single approver attempts to delete asset requiring quorum of 3",
+    "outcome": "PASS",
+    "details": "Asset persists after single approval; quorum enforcement active",
+    "timestamp": "2026-04-17T16:03:57Z"
+  }
+]

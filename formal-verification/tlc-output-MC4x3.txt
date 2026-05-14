@@ -1,0 +1,37 @@
+TLC2 Version 2026.04.18.033656 (rev: c45c125)
+Running breadth-first search Model-Checking with fp 41 and seed 2195970764314548126 with 1 worker on 10 cores with 5461MB heap and 64MB offheap memory [pid: 26110] (Mac OS X 15.7.3 aarch64, Homebrew 25.0.2 64bit, MSBDiskFPSet, DiskStateQueue).
+Parsing file formal-verification/MC4x3.tla
+Parsing file formal-verification/IAMDeletion.tla
+Parsing file /private/var/folders/t1/x4g1h2dj0x71rb0_x8dh487w0000gn/T/tlc-12395680125135303964/_TLCTrace.tla (jar:file:formal-verification/tla2tools.jar!/tla2sany/StandardModules/_TLCTrace.tla)
+Parsing file /private/var/folders/t1/x4g1h2dj0x71rb0_x8dh487w0000gn/T/tlc-12395680125135303964/Integers.tla (jar:file:formal-verification/tla2tools.jar!/tla2sany/StandardModules/Integers.tla)
+Parsing file /private/var/folders/t1/x4g1h2dj0x71rb0_x8dh487w0000gn/T/tlc-12395680125135303964/FiniteSets.tla (jar:file:formal-verification/tla2tools.jar!/tla2sany/StandardModules/FiniteSets.tla)
+Parsing file /private/var/folders/t1/x4g1h2dj0x71rb0_x8dh487w0000gn/T/tlc-12395680125135303964/Sequences.tla (jar:file:formal-verification/tla2tools.jar!/tla2sany/StandardModules/Sequences.tla)
+Parsing file /private/var/folders/t1/x4g1h2dj0x71rb0_x8dh487w0000gn/T/tlc-12395680125135303964/Naturals.tla (jar:file:formal-verification/tla2tools.jar!/tla2sany/StandardModules/Naturals.tla)
+Parsing file /private/var/folders/t1/x4g1h2dj0x71rb0_x8dh487w0000gn/T/tlc-12395680125135303964/TLC.tla (jar:file:formal-verification/tla2tools.jar!/tla2sany/StandardModules/TLC.tla)
+Parsing file /private/var/folders/t1/x4g1h2dj0x71rb0_x8dh487w0000gn/T/tlc-12395680125135303964/TLCExt.tla (jar:file:formal-verification/tla2tools.jar!/tla2sany/StandardModules/TLCExt.tla)
+Semantic processing of module Naturals
+Semantic processing of module Integers
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module IAMDeletion
+Semantic processing of module TLC
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module MC4x3
+Linting of module IAMDeletion
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module MC4x3
+Starting... (2026-04-19 02:14:10)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-04-19 02:14:10.
+Progress(12) at 2026-04-19 02:14:13: 690,923 states generated (690,923 s/min), 195,530 distinct states found (195,530 ds/min), 57,943 states left on queue.
+Model checking completed. No error has been found.
+  Estimates of the probability that TLC did not check all reachable states
+  because two distinct states had the same fingerprint:
+  calculated (optimistic):  val = 1.0E-8
+  based on the actual fingerprints:  val = 2.3E-9
+963301 states generated, 274625 distinct states found, 0 states left on queue.
+The depth of the complete state graph search is 13.
+The average outdegree of the complete state graph is 1 (minimum is 0, the maximum 12 and the 95th percentile is 3).
+Finished in 05s at (2026-04-19 02:14:15)

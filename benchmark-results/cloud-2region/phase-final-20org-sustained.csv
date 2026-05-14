@@ -1,0 +1,5 @@
+mode,fn,peers,concurrency,total,success,failed,tps,p50_ms,p95_ms,p99_ms,mean_ms,notes
+pipeline,PutAsset,eu1-20orgs-v5-final,128,3000,3000,0,280.1,836,1187,1530,833,sustained_k128_3k
+pipeline,PutAsset,eu1-20orgs-v5-final,256,10000,10000,0,321.8,1228,1619,1758,1219,sustained_k256_10k
+pipeline,PutAsset,eu1-20orgs-v5-final,256,30000,30000,0,305.1,1266,1664,1817,1273,sustained_k256_30k
+pipeline,PutAsset,eu1-20orgs-v5-final,512,30000,30000,0,278.9,2326,2879,3302,2308,sustained_k512_30k

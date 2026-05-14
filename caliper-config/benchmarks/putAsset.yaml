@@ -1,0 +1,83 @@
+test:
+  name: PutAsset Throughput
+  description: Measures write TPS for individual asset creation via DBM-enabled Fabric
+  workers:
+    number: [2, 4, 8, 16, 32]
+  rounds:
+    - label: putAsset-50tps
+      txNumber: 5000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 50
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "asset"
+          assetType: "identity"
+    - label: putAsset-200tps
+      txNumber: 10000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 200
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "asset"
+          assetType: "identity"
+    - label: putAsset-500tps
+      txNumber: 25000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 500
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "asset"
+          assetType: "identity"
+    - label: putAsset-1000tps
+      txNumber: 50000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 1000
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "asset"
+          assetType: "identity"
+    - label: putAsset-2000tps
+      txNumber: 100000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 2000
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "asset"
+          assetType: "identity"
+    - label: putAsset-3000tps
+      txNumber: 150000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 3000
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "asset"
+          assetType: "identity"
+    - label: putAsset-5000tps
+      txNumber: 150000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 5000
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "asset"
+          assetType: "identity"

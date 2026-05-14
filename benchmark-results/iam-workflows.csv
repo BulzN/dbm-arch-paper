@@ -1,0 +1,8 @@
+workflow,iterations,total_ns,avg_latency_us,est_tps
+IdentityRegistration,1000,989417,0.99,1011122
+PolicyCreation,1000,934958,0.93,1070664
+AssetWrite,1000,519875,0.52,1926782
+AssetRead_RBAC_ABAC,1000,654125,0.65,1529052
+AuditQuery,1000,409333,0.41,2444988
+DeletionLifecycle,1000,417083,0.42,2398082
+RiskScoreComputation,1000,1975167,1.98,506329

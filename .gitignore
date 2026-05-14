@@ -1,0 +1,59 @@
+# --- Crypto material ---
+**/keystore/
+**/crypto-config*/
+**/*.pem
+**/*.key
+**/MSP/
+**/*-admin.yaml
+**/*-msp.yaml
+**/networkConfig*.yaml
+
+# --- Cloud / cluster state ---
+**/.terraform/
+**/terraform.tfstate*
+**/.terraform.lock.hcl
+**/kubeconfig*
+**/gke_gcloud_auth_plugin_cache
+**/*service-account*.json
+
+# --- Deployment metadata that contains real IPs ---
+**/deployment-metadata.json
+**/cross-region-rtt.csv
+
+# --- Logs / runtime ---
+**/*.log
+**/*.pid
+
+# --- Compiled binaries ---
+tps-driver/tps-driver
+tps-driver/tps-driver-linux-amd64
+**/*.exe
+
+# --- LaTeX build artefacts ---
+**/*.aux
+**/*.out
+**/*.synctex.gz
+**/_baseline_v2.tex
+**/_diag/
+
+# --- OS / IDE ---
+.DS_Store
+.idea/
+.vscode/
+# --- Go compiled binaries (these match the chaincode/iam build outputs) ---
+chaincode/iam/iam
+chaincode/iam/iam-chaincode
+**/main
+**/main.exe
+
+# --- Go compiled binaries ---
+chaincode/iam/iam
+chaincode/iam/iam-chaincode
+**/main
+**/main.exe
+# --- Manuscript + reviewer correspondence (private until publication) ---
+paper/
+**/main_accept*.tex
+**/main_accept*.pdf
+**/response-to-reviewer-*
+**/references_audit.txt

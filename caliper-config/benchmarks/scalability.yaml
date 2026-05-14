@@ -1,0 +1,104 @@
+test:
+  name: Scalability - Block Volume Stress
+  description: >
+    Tests DBM performance as block volume increases from 100 to 1M blocks.
+    Validates the scalability claims from the paper with a real multi-org network.
+  workers:
+    number: [8, 16]
+  rounds:
+    - label: scale-100blocks
+      txNumber: 100
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 50
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "scale100"
+          assetType: "scalability_test"
+
+    - label: scale-1000blocks
+      txNumber: 1000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 200
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "scale1k"
+          assetType: "scalability_test"
+
+    - label: scale-10000blocks
+      txNumber: 10000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 500
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "scale10k"
+          assetType: "scalability_test"
+
+    - label: scale-100000blocks
+      txNumber: 100000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 1000
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "scale100k"
+          assetType: "scalability_test"
+
+    - label: scale-1000000blocks
+      txNumber: 1000000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 2000
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "scale1m"
+          assetType: "scalability_test"
+
+    # Delete at each scale level to measure erasure overhead vs volume
+    - label: delete-at-10k
+      txNumber: 1000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 100
+      workload:
+        module: ../workloads/deleteAsset.js
+        arguments:
+          assetPrefix: "scale10k"
+          totalAssets: 10000
+
+    - label: delete-at-100k
+      txNumber: 10000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 200
+      workload:
+        module: ../workloads/deleteAsset.js
+        arguments:
+          assetPrefix: "scale100k"
+          totalAssets: 100000
+
+    - label: delete-at-1m
+      txNumber: 50000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 500
+      workload:
+        module: ../workloads/deleteAsset.js
+        arguments:
+          assetPrefix: "scale1m"
+          totalAssets: 1000000

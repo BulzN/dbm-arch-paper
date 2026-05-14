@@ -1,0 +1,103 @@
+test:
+  name: IAM Workflow Benchmarks
+  description: >
+    Realistic IAM workflow benchmarks addressing reviewer criticism #5:
+    identity registration, policy update, audit query, and full GDPR deletion request.
+  workers:
+    number: [4, 8, 16]
+  rounds:
+    # --- Identity Registration ---
+    - label: iam-registration-100tps
+      txNumber: 5000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 100
+      workload:
+        module: ../workloads/iamRegistration.js
+        arguments:
+          userPrefix: "user"
+
+    - label: iam-registration-500tps
+      txNumber: 25000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 500
+      workload:
+        module: ../workloads/iamRegistration.js
+        arguments:
+          userPrefix: "user"
+
+    # --- Policy Update ---
+    - label: iam-policyUpdate-50tps
+      txNumber: 2500
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 50
+      workload:
+        module: ../workloads/policyUpdate.js
+        arguments:
+          policyPrefix: "pol"
+
+    - label: iam-policyUpdate-200tps
+      txNumber: 10000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 200
+      workload:
+        module: ../workloads/policyUpdate.js
+        arguments:
+          policyPrefix: "pol"
+
+    # --- Audit Query ---
+    - label: iam-auditQuery-100tps
+      txNumber: 5000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 100
+      workload:
+        module: ../workloads/auditQuery.js
+        arguments:
+          assetPrefix: "asset"
+          totalAssets: 1000
+
+    - label: iam-auditQuery-500tps
+      txNumber: 25000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 500
+      workload:
+        module: ../workloads/auditQuery.js
+        arguments:
+          assetPrefix: "asset"
+          totalAssets: 1000
+
+    # --- Full GDPR Deletion Request (end-to-end) ---
+    - label: iam-deletionRequest-20tps
+      txNumber: 1000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 20
+      workload:
+        module: ../workloads/deletionRequest.js
+        arguments:
+          assetPrefix: "pii"
+          totalAssets: 5000
+
+    - label: iam-deletionRequest-100tps
+      txNumber: 5000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 100
+      workload:
+        module: ../workloads/deletionRequest.js
+        arguments:
+          assetPrefix: "pii"
+          totalAssets: 5000

@@ -1,0 +1,5 @@
+operation,dbm_ns_op,chameleon_ns_op,ratio
+"Single hash (DBM SHA-256 vs Chameleon EC hash)",104.4,38983,373.4
+"Deletion/Redaction 10-cell row (DBM rehash vs Chameleon full)",230.8,77750,336.9
+"Key generation (N/A for DBM vs Chameleon keygen)",0,7638,Inf
+"Collision finding (N/A for DBM vs Chameleon trapdoor)",0,1751,Inf

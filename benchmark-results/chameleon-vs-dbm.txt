@@ -1,0 +1,55 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/redledger/chameleon-comparison
+BenchmarkDBM_ComputeHash-10                 	31646901	       104.2 ns/op
+BenchmarkDBM_ComputeHash-10                 	34355146	       103.9 ns/op
+BenchmarkDBM_ComputeHash-10                 	34806078	       104.9 ns/op
+BenchmarkDBM_ComputeHash-10                 	34662865	       104.0 ns/op
+BenchmarkDBM_ComputeHash-10                 	34159405	       106.1 ns/op
+BenchmarkDBM_ComputeRowHash_10cells-10      	21541282	       166.8 ns/op
+BenchmarkDBM_ComputeRowHash_10cells-10      	21527264	       166.6 ns/op
+BenchmarkDBM_ComputeRowHash_10cells-10      	21576422	       166.7 ns/op
+BenchmarkDBM_ComputeRowHash_10cells-10      	21560280	       167.2 ns/op
+BenchmarkDBM_ComputeRowHash_10cells-10      	21502731	       167.0 ns/op
+BenchmarkDBM_ComputeRowHash_100cells-10     	 2653916	      1260 ns/op
+BenchmarkDBM_ComputeRowHash_100cells-10     	 2619783	      1263 ns/op
+BenchmarkDBM_ComputeRowHash_100cells-10     	 2851382	      1261 ns/op
+BenchmarkDBM_ComputeRowHash_100cells-10     	 2855727	      1261 ns/op
+BenchmarkDBM_ComputeRowHash_100cells-10     	 2849040	      1262 ns/op
+BenchmarkDBM_DeleteAndRehash_10cells-10     	15568624	       230.3 ns/op
+BenchmarkDBM_DeleteAndRehash_10cells-10     	15547005	       230.7 ns/op
+BenchmarkDBM_DeleteAndRehash_10cells-10     	15473233	       236.3 ns/op
+BenchmarkDBM_DeleteAndRehash_10cells-10     	15521054	       231.3 ns/op
+BenchmarkDBM_DeleteAndRehash_10cells-10     	15600392	       233.0 ns/op
+BenchmarkDBM_DeleteAndRehash_100cells-10    	 2126860	      1527 ns/op
+BenchmarkDBM_DeleteAndRehash_100cells-10    	 2387742	      1507 ns/op
+BenchmarkDBM_DeleteAndRehash_100cells-10    	 2396276	      1510 ns/op
+BenchmarkDBM_DeleteAndRehash_100cells-10    	 2366084	      1540 ns/op
+BenchmarkDBM_DeleteAndRehash_100cells-10    	 2271004	      1535 ns/op
+BenchmarkChameleon_KeyGen-10                	  467468	      7589 ns/op
+BenchmarkChameleon_KeyGen-10                	  475368	      7680 ns/op
+BenchmarkChameleon_KeyGen-10                	  477627	      7557 ns/op
+BenchmarkChameleon_KeyGen-10                	  480609	      7562 ns/op
+BenchmarkChameleon_KeyGen-10                	  480108	      7803 ns/op
+BenchmarkChameleon_Hash-10                  	   90706	     37963 ns/op
+BenchmarkChameleon_Hash-10                  	   82800	     40195 ns/op
+BenchmarkChameleon_Hash-10                  	   89685	     40097 ns/op
+BenchmarkChameleon_Hash-10                  	   85116	     37761 ns/op
+BenchmarkChameleon_Hash-10                  	   94052	     38899 ns/op
+BenchmarkChameleon_FindCollision-10         	 2126968	      1742 ns/op
+BenchmarkChameleon_FindCollision-10         	 2029707	      1704 ns/op
+BenchmarkChameleon_FindCollision-10         	 2009443	      1794 ns/op
+BenchmarkChameleon_FindCollision-10         	 1984869	      1779 ns/op
+BenchmarkChameleon_FindCollision-10         	 2081073	      1737 ns/op
+BenchmarkChameleon_FullRedaction-10         	   45560	     78487 ns/op
+BenchmarkChameleon_FullRedaction-10         	   45945	     80581 ns/op
+BenchmarkChameleon_FullRedaction-10         	   45468	     77756 ns/op
+BenchmarkChameleon_FullRedaction-10         	   47965	     75245 ns/op
+BenchmarkChameleon_FullRedaction-10         	   47761	     76682 ns/op
+BenchmarkDBM_FullDeletion_10cells-10        	15624920	       231.7 ns/op
+BenchmarkDBM_FullDeletion_10cells-10        	14793394	       230.0 ns/op
+BenchmarkDBM_FullDeletion_10cells-10        	15609357	       230.1 ns/op
+BenchmarkDBM_FullDeletion_10cells-10        	15714472	       230.5 ns/op
+BenchmarkDBM_FullDeletion_10cells-10        	15532108	       231.5 ns/op
+PASS
+ok  	github.com/redledger/chameleon-comparison	217.151s

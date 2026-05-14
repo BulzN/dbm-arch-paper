@@ -1,0 +1,6 @@
+mode,fn,peers,concurrency,total,success,failed,tps,p50_ms,p95_ms,p99_ms,mean_ms,notes
+sync,GetRole,eu1-multi-peer0+1,16,800,800,0,1653.1,7,15,31,8,multi_sync_read_16w
+pipeline,PutAsset,eu1-multi-peer0+1,128,3000,1500,1500,2.1,470,60532,60713,30151,multi_pipeline_k128_3k
+multi,_NOTE,eu1-multi-peer0+1,-,-,-,-,0,-,-,-,-,multi_peer_commit_stream_timed_out_on_peer1_gossip_still_converging
+pipeline,PutAsset,eu1-multi-peer0+1,512,8000,4000,4000,8.3,1759,63181,63846,30839,multi_pipeline_k512_8k
+pipeline,PutAsset,eu1-multi-peer0+1,1024,12000,6000,6000,16.2,6062,65996,67128,32254,multi_pipeline_k1024_12k

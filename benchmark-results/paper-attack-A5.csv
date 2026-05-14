@@ -1,0 +1,4 @@
+scenario,adversary_capability,outcome,reason
+A5a,"CA root compromised, rogue identity minted",MINT_SUCCESS,"rogue cert signed by Org1 CA, OU=admin"
+A5b,"rogue identity PutAsset",REJECTED_RBAC,"rogue identity lacks admin RBAC binding (attacker must still run AssignRole first)"
+A5c,"rogue self-AssignRole(admin)",REJECTED_RBAC,"rogue lacks role:manage permission; A5 alone cannot self-escalate"

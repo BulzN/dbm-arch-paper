@@ -1,0 +1,4 @@
+mode,fn,peers,concurrency,total,success,failed,tps,p50_ms,p95_ms,p99_ms,mean_ms,policy,notes
+pipeline,PutAsset,eu1-ccaas,128,3000,3000,0,407.7,599,882,975,611,A_OR_1of20,polA_k128
+pipeline,PutAsset,eu1-ccaas,256,5000,5000,0,474.6,872,1305,1403,885,A_OR_1of20,polA_k256
+pipeline,PutAsset,eu1-ccaas,512,8000,0,8000,0.0,0,68,97,11,A_OR_1of20,polA_k512

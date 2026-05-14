@@ -1,0 +1,7 @@
+mode,fn,peers,concurrency,total,success,failed,tps,p50_ms,p95_ms,p99_ms,mean_ms,notes
+sync,GetRole,eu1-incluster-sysCC,16,800,0,800,0.0,7,12,19,7,sysCC_sync_GetRole_16w
+sync,PutAsset,eu1-incluster-sysCC,16,400,0,400,0.0,8,13,17,9,sysCC_sync_PutAsset_16w
+pipeline,PutAsset,eu1-incluster-sysCC,64,3000,0,3000,0.0,23,33,39,23,sysCC_pipeline_k64_3k
+pipeline,PutAsset,eu1-incluster-sysCC,128,5000,0,5000,0.0,43,54,60,43,sysCC_pipeline_k128_5k
+pipeline,PutAsset,eu1-incluster-sysCC,256,8000,0,8000,0.0,95,124,138,95,sysCC_pipeline_k256_8k
+pipeline,PutAsset,eu1-incluster-sysCC,512,15000,0,15000,0.0,194,245,273,195,sysCC_pipeline_k512_15k

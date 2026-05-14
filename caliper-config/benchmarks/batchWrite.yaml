@@ -1,0 +1,54 @@
+test:
+  name: Batch Write Throughput
+  description: Measures batched write TPS to validate the 1967-2465 TPS claim from the paper
+  workers:
+    number: [8, 16, 32]
+  rounds:
+    - label: batchWrite-1000tps
+      txNumber: 100000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 1000
+      workload:
+        module: ../workloads/batchWrite.js
+        arguments:
+          batchSize: 10
+          assetPrefix: "batch"
+          assetType: "identity_record"
+    - label: batchWrite-2000tps
+      txNumber: 200000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 2000
+      workload:
+        module: ../workloads/batchWrite.js
+        arguments:
+          batchSize: 10
+          assetPrefix: "batch"
+          assetType: "identity_record"
+    - label: batchWrite-3000tps
+      txNumber: 300000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 3000
+      workload:
+        module: ../workloads/batchWrite.js
+        arguments:
+          batchSize: 10
+          assetPrefix: "batch"
+          assetType: "identity_record"
+    - label: batchWrite-5000tps
+      txNumber: 300000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 5000
+      workload:
+        module: ../workloads/batchWrite.js
+        arguments:
+          batchSize: 20
+          assetPrefix: "batch"
+          assetType: "identity_record"

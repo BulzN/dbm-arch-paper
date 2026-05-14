@@ -1,0 +1,89 @@
+test:
+  name: Cross-Region Latency Comparison
+  description: >
+    Compares intra-region vs cross-region write latency and TPS to quantify
+    the impact of geographic distribution on DBM-enabled Fabric.
+    Runs against iam-eu (single region), iam-us (single region), and iam-global (cross-region).
+  workers:
+    number: [4, 8, 16]
+  rounds:
+    # --- Single region EU ---
+    - label: eu-intraregion-500tps
+      txNumber: 25000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 500
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "eu-asset"
+          assetType: "identity"
+      channel: iam-eu
+
+    - label: eu-intraregion-2000tps
+      txNumber: 100000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 2000
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "eu-asset"
+          assetType: "identity"
+      channel: iam-eu
+
+    # --- Single region US ---
+    - label: us-intraregion-500tps
+      txNumber: 25000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 500
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "us-asset"
+          assetType: "identity"
+      channel: iam-us
+
+    - label: us-intraregion-2000tps
+      txNumber: 100000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 2000
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "us-asset"
+          assetType: "identity"
+      channel: iam-us
+
+    # --- Cross region (global) ---
+    - label: global-crossregion-500tps
+      txNumber: 25000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 500
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "global-asset"
+          assetType: "identity"
+      channel: iam-global
+
+    - label: global-crossregion-2000tps
+      txNumber: 100000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 2000
+      workload:
+        module: ../workloads/putAsset.js
+        arguments:
+          assetPrefix: "global-asset"
+          assetType: "identity"
+      channel: iam-global

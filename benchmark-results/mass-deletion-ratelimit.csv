@@ -1,0 +1,2 @@
+total_attempts,accepted,rate_limited,rate_limit_per_min,window_minutes,rejection_pct
+500,10,490,10,5,98.0

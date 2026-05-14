@@ -1,0 +1,4 @@
+scenario,endorsement_policy,signing_orgs,deletion_outcome,reason
+A4a,"OutOf(2,Org1MSP,Org2MSP,Org3MSP)","1",REJECTED,"ENDORSEMENT_POLICY_FAILURE: 1-of-3 signature below quorum-of-2 policy"
+A4b,"OutOf(2,Org1MSP,Org2MSP,Org3MSP)","1+2",ACCEPTED_BREACH,"quorum satisfied by 2 compromised orgs; defense collapses"
+A4c,"(audit check)","n/a",AUDIT_INTACT,"pre-existing audit records intact after A4a/A4b"

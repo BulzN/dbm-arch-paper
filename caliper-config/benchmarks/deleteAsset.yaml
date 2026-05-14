@@ -1,0 +1,50 @@
+test:
+  name: DeleteAssetErasure Throughput
+  description: Measures delete TPS for GDPR-compliant erasure via DBM blockmatrix deletion
+  workers:
+    number: [2, 4, 8, 16]
+  rounds:
+    - label: deleteAsset-50tps
+      txNumber: 2500
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 50
+      workload:
+        module: ../workloads/deleteAsset.js
+        arguments:
+          assetPrefix: "asset"
+          totalAssets: 10000
+    - label: deleteAsset-200tps
+      txNumber: 10000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 200
+      workload:
+        module: ../workloads/deleteAsset.js
+        arguments:
+          assetPrefix: "asset"
+          totalAssets: 10000
+    - label: deleteAsset-500tps
+      txNumber: 25000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 500
+      workload:
+        module: ../workloads/deleteAsset.js
+        arguments:
+          assetPrefix: "asset"
+          totalAssets: 10000
+    - label: deleteAsset-1000tps
+      txNumber: 50000
+      rateControl:
+        type: fixed-rate
+        opts:
+          tps: 1000
+      workload:
+        module: ../workloads/deleteAsset.js
+        arguments:
+          assetPrefix: "asset"
+          totalAssets: 10000

@@ -1,0 +1,119 @@
+# =============================================================================
+# Figure 7c: fabric-us1 namespace (full content of the second region).
+# Smaller than the EU side: 6 peers, 6 CAs, OrdererOrg2 (3 Raft).
+# =============================================================================
+
+direction: down
+
+vars: {
+  d2-config: { layout-engine: elk; theme-id: 1; pad: 22 }
+}
+
+classes: {
+  k8s-ns:    { style: { fill: "#E8F0FE"; stroke: "#1A73E8"; stroke-width: 3; font-color: "#1A73E8"; bold: true; border-radius: 12; font-size: 22 } }
+  region:    { style: { fill: "#F8F9FA"; stroke: "#5F6368"; stroke-width: 2; stroke-dash: 4; font-color: "#3C4043"; italic: true; border-radius: 16; font-size: 22 } }
+  peer-grp:  { style: { fill: "#E6F4EA"; stroke: "#137333"; stroke-width: 2; font-color: "#137333"; bold: true; border-radius: 10; font-size: 22 } }
+  ca-grp:    { style: { fill: "#FEF7E0"; stroke: "#F29900"; stroke-width: 2; font-color: "#B06000"; bold: true; border-radius: 10; font-size: 22 } }
+  ord-grp:   { style: { fill: "#FCE8E6"; stroke: "#C5221F"; stroke-width: 2; font-color: "#C5221F"; bold: true; border-radius: 10; font-size: 22 } }
+  ctrl-grp:  { style: { fill: "#F3E8FD"; stroke: "#8430CE"; stroke-width: 2; font-color: "#8430CE"; bold: true; border-radius: 10; font-size: 22 } }
+  ext-ref:   { style: { fill: "#FFF"; stroke: "#D93025"; stroke-width: 2; stroke-dash: 5; font-color: "#D93025"; bold: true; border-radius: 8; multiple: true; font-size: 22 } }
+  edge-app:    { style: { stroke: "#137333"; stroke-width: 2; font-size: 22 } }
+  edge-ord:    { style: { stroke: "#C5221F"; stroke-width: 2; font-size: 22 } }
+  edge-raft:   { style: { stroke: "#C5221F"; stroke-width: 3; stroke-dash: 2; font-size: 22 } }
+  edge-ca:     { style: { stroke: "#B06000"; stroke-width: 2; stroke-dash: 3; font-size: 22 } }
+  edge-ctl:    { style: { stroke: "#5E2A8E"; stroke-width: 2; stroke-dash: 5; font-size: 22 } }
+  edge-net:    { style: { stroke: "#1967D2"; stroke-width: 2; font-size: 22 } }
+  edge-cross:  { style: { stroke: "#D93025"; stroke-width: 3; stroke-dash: 6; animated: true; font-size: 22 } }
+}
+
+us: "GKE region: us-east1 (Moncks Corner, SC)" {
+  class: region
+  direction: down
+
+  ns: "Namespace: fabric-us1" {
+    class: k8s-ns
+    direction: down
+
+    ctrl: "Control plane (Bevel operator)" {
+      class: ctrl-grp
+      direction: right
+      operator: "hlf-operator (v1.14.0)\nDeployment" { icon: ./k8s_icons/deploy.svg }
+      crds:     "Fabric CRDs\n(replicated)"          { icon: ./k8s_icons/crd.svg }
+      operator -> crds: "watches" { class: edge-ctl }
+    }
+
+    istio: "Istio service mesh" {
+      class: ctrl-grp
+      direction: right
+      gw:  "istio-ingressgateway\nDeployment x2" { icon: ./k8s_icons/deploy.svg }
+      svc: "Service / LoadBalancer\n35.231.x.x  (sslip.io SNI)" { icon: ./k8s_icons/svc.svg }
+      gw -> svc: "binds" { class: edge-net }
+    }
+
+    peers: "Peer organisations (6 StatefulSets)" {
+      class: peer-grp
+      direction: right
+      grid-columns: 6
+      org15: "Org15MSP\npeer0-org15" { icon: ./k8s_icons/sts.svg }
+      org16: "Org16MSP\npeer0-org16" { icon: ./k8s_icons/sts.svg }
+      org17: "Org17MSP\npeer0-org17" { icon: ./k8s_icons/sts.svg }
+      org18: "Org18MSP\npeer0-org18" { icon: ./k8s_icons/sts.svg }
+      org19: "Org19MSP\npeer0-org19" { icon: ./k8s_icons/sts.svg }
+      org20: "Org20MSP\npeer0-org20" { icon: ./k8s_icons/sts.svg }
+    }
+
+    cas: "Per-org Fabric CAs (6 Deployments)" {
+      class: ca-grp
+      direction: right
+      grid-columns: 6
+      ca15: "ca-org15" { icon: ./k8s_icons/deploy.svg }
+      ca16: "ca-org16" { icon: ./k8s_icons/deploy.svg }
+      ca17: "ca-org17" { icon: ./k8s_icons/deploy.svg }
+      ca18: "ca-org18" { icon: ./k8s_icons/deploy.svg }
+      ca19: "ca-org19" { icon: ./k8s_icons/deploy.svg }
+      ca20: "ca-org20" { icon: ./k8s_icons/deploy.svg }
+    }
+
+    orderers: "OrdererOrg2 -- fabric_orderers node pool" {
+      class: ord-grp
+      direction: right
+      n1: "orderer1-org2\nStatefulSet" { icon: ./k8s_icons/sts.svg }
+      n2: "orderer2-org2\nStatefulSet" { icon: ./k8s_icons/sts.svg }
+      n3: "orderer3-org2\nStatefulSet" { icon: ./k8s_icons/sts.svg }
+      n1 <-> n2: "Raft" { class: edge-raft }
+      n2 <-> n3: "Raft" { class: edge-raft }
+      n1 <-> n3: "Raft" { class: edge-raft }
+    }
+
+    # Per-peer enrolment edge
+    peers.org15 -> cas.ca15: "enroll" { class: edge-ca }
+    peers.org16 -> cas.ca16: "enroll" { class: edge-ca }
+    peers.org17 -> cas.ca17: "enroll" { class: edge-ca }
+    peers.org18 -> cas.ca18: "enroll" { class: edge-ca }
+    peers.org19 -> cas.ca19: "enroll" { class: edge-ca }
+    peers.org20 -> cas.ca20: "enroll" { class: edge-ca }
+
+    # Operator reconciles every CRD instance
+    ctrl.operator -> peers:    "reconciles 6 FabricPeer"    { class: edge-ctl }
+    ctrl.operator -> cas:      "reconciles 6 FabricCA"      { class: edge-ctl }
+    ctrl.operator -> orderers: "reconciles 3 FabricOrderer" { class: edge-ctl }
+
+    # Istio fronts every workload
+    istio.svc -> peers:    "SNI route :443" { class: edge-net }
+    istio.svc -> cas:      "SNI route :443" { class: edge-net }
+    istio.svc -> orderers: "SNI route :443" { class: edge-net }
+
+    # Local broadcast: peers -> OrdererOrg2
+    peers -> orderers: "broadcast tx" { class: edge-app }
+  }
+}
+
+# ---- Cross-figure references ----
+ext_a: "↔ Figure 7a\nfabric-eu1 namespace\nvia cross-region Istio\nSNI (80-100 ms RTT)" { class: ext-ref }
+ext_b: "↔ Figure 7b\nOrdererOrg1, OrdererOrg3\n(EU) -- Raft replication\nspans both regions" { class: ext-ref }
+ext_d: "→ Figure 7d\niam-global / iam-us /\niam-eu channels\n(peer joins, deliver)" { class: ext-ref }
+
+us.ns.istio.svc <-> ext_a: "private backbone"           { class: edge-cross }
+us.ns.orderers   <-> ext_b: "Raft cross-region"          { class: edge-cross }
+us.ns.peers       -> ext_d: "join + gossip"              { class: edge-app }
+us.ns.orderers    -> ext_d: "deliver / broadcast"        { class: edge-ord }
